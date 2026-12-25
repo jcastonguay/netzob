@@ -34,7 +34,7 @@ pyasn1==0.4.8
 pycparser==2.21
 pycryptodomex==3.19.1
 pydata-sphinx-theme==0.8.1
-Pygments==2.13.0
+Pygments==2.20.0
 pylstar==0.1.2
 pyOpenSSL==22.1.0
 pythoncrc==1.21
