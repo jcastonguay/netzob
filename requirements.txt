@@ -12,7 +12,7 @@ colorama==0.4.6
 cryptography==41.0.6
 Cython==0.29.32
 dnspython==2.2.1
-docutils==0.17.1
+docutils==0.23.1
 Flask==2.2.2
 future==0.18.2
 getmac==0.8.3
