@@ -7,6 +7,7 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.8", "3.10"]
         os: [ubuntu-latest]
@@ -47,6 +48,18 @@ jobs:
           # imports it), and build without isolation so every sdist uses them.
           pip3 install "setuptools==67.8.0" "wheel==0.37.1"
           pip3 install numpy==1.24.1 Cython==0.29.32
+          # bintrees 2.2.0 (its last release) ships a stale pre-generated
+          # cython_trees.c that no longer compiles against py3.10+ headers
+          # (_PyGen_Send was removed from CPython). Its setup.py makes the C
+          # extension optional: without Cython importable it installs
+          # pure-Python, and netzob's `from bintrees import AVLTree` uses the
+          # pure-Python class anyway. Build the wheel in a Cython-free temp
+          # venv and install it first, so the -e . install finds bintrees
+          # already satisfied instead of rebuilding the stale C.
+          python3 -m venv /tmp/btbuild
+          /tmp/btbuild/bin/pip install -q "setuptools==67.8.0" "wheel==0.37.1"
+          /tmp/btbuild/bin/pip wheel --no-deps --no-build-isolation bintrees==2.2.0 -w /tmp/btwheel
+          pip3 install --no-deps /tmp/btwheel/bintrees-2.2.0-*.whl
           pip3 install --no-build-isolation -e .
       - name: Run test
         run: |
