@@ -3,7 +3,7 @@ Babel==2.11.0
 beautifulsoup4==4.11.1
 bintrees==2.2.0
 bitarray==0.8.1
-certifi==2022.12.7
+certifi==2026.10.18
 cffi==1.15.1
 chardet==5.1.0
 charset-normalizer==2.1.1
