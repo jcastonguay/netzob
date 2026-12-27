@@ -5,10 +5,20 @@ on:
 jobs:
   test:
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         python-version: ["3.8", "3.10"]
+        os: [ubuntu-latest]
+        # CPython 3.8 is EOL and has no builds for Ubuntu 26.04 (current
+        # ubuntu-latest), so the 3.8 leg is pinned to ubuntu-24.04, the last
+        # LTS with 3.8 toolchain builds. Drop this leg when 3.8 support ends.
+        exclude:
+          - python-version: "3.8"
+            os: ubuntu-latest
+        include:
+          - python-version: "3.8"
+            os: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v3
