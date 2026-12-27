@@ -34,12 +34,20 @@ jobs:
           mkdir venv
           # virtualenv defaults to the interpreter running it (the system
           # Python), which silently ignores the matrix python-version. Point
-          # it at the setup-python interpreter explicitly so the venv (and
-          # pip's build-isolation overlay) match the matrix.
+          # it at the setup-python interpreter explicitly so the venv matches
+          # the matrix on both legs.
           virtualenv --python="$(which python3)" venv
           source venv/bin/activate
-          pip3 install Cython==0.29.32
-          pip3 install -e .
+          # netzob pins 2017-2022-era dependencies (bitarray 0.8.1, bintrees
+          # 2.2.0, minepy 1.2.6, ...) that are sdist-only on these Pythons and
+          # only build against the toolchain of their time: minepy's setup.py
+          # imports pkg_resources (gone from current setuptools), and old
+          # setup.py code trips setuptools 78+ (AttributeError: install_layout).
+          # Pin the build toolchain, pre-install numpy (minepy's build_ext
+          # imports it), and build without isolation so every sdist uses them.
+          pip3 install "setuptools==67.8.0" "wheel==0.37.1"
+          pip3 install numpy==1.24.1 Cython==0.29.32
+          pip3 install --no-build-isolation -e .
       - name: Run test
         run: |
           source venv/bin/activate
