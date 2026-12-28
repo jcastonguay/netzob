@@ -41,6 +41,7 @@ except ImportError:
     pass
 import types
 import collections.abc
+from typing import ClassVar
 from itertools import repeat
 from bitarray import bitarray
 
@@ -407,8 +408,11 @@ class Preset(object):
 
     """
 
-    mappingTypesMutators = {}   # type: Dict[AbstractType, Union[DomainMutator, dict]]
-    mappingFieldsMutators = {}  # type: Dict[Field, DomainMutator]
+    # ClassVar: mutable class-level defaults are intentional here (a global
+    # registry re-initialized by _initializeTypeMappings), but annotate them
+    # so linters don't flag accidental shared-state mutation (RUF012).
+    mappingTypesMutators: ClassVar[dict] = {}  # Dict[AbstractType, Union[DomainMutator, dict]]
+    mappingFieldsMutators: ClassVar[dict] = {}  # Dict[Field, DomainMutator]
 
     # Initialize mapping of types with their mutators
     @staticmethod
