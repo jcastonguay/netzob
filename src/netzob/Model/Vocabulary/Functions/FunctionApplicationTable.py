@@ -57,10 +57,10 @@ class FunctionApplicationTable(object):
         self.tags = []
 
     def applyFunction(self, function, i_start, i_end):
-        for (i_col, i_local_start, i_local_end, i_start, i_end,
+        for (i_col, i_local_start, i_local_end, i_seg_start, i_seg_end,
              data) in self.getSegments(i_start, i_end):
             self.appliedFunctions.append((i_col, i_local_start, i_local_end,
-                                          i_start, i_end, data, function))
+                                          i_seg_start, i_seg_end, data, function))
 
     def getResult(self):
         styledResult = []
@@ -288,7 +288,7 @@ class FunctionApplicationTable(object):
                 i = i + 1
 
             if len(col_data) > 0:
-                if in_segment is True and i is i_end:
+                if in_segment and i == i_end:
                     i_local_end = len(col_data)
                     segments.append((i_col, i_local_start, i_local_end,
                                      i_start, i_end, segment))
@@ -301,9 +301,9 @@ class FunctionApplicationTable(object):
                     segments.append((i_col, i_local_start, i_local_end,
                                      i_start, i_end, segment))
                     segment = ""
-                    in_segment is True
+                    in_segment = True
                     i_local_start = 0
-        if i is i_end and in_segment is True:
+        if i == i_end and in_segment:
             in_segment = False
             i_local_end = len(col_data) + 1
             segments.append(

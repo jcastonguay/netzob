@@ -470,7 +470,6 @@ class WiresharkDissector(object):
             'big': '',
             'little': 'le_',
         }
-        sym.fields[0].domain.dataType.sign
         sign = sign_switcher.get( sym.fields[0].domain.dataType.sign, '')
         if sign == 'u':
             endian = endianness_switcher.get( sym.fields[0].domain.dataType.endianness, '')

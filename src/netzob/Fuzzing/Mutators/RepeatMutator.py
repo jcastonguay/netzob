@@ -162,7 +162,7 @@ class RepeatMutator(DomainMutator):
                  seed=Mutator.SEED_DEFAULT,
                  counterMax=DomainMutator.COUNTER_MAX_DEFAULT,
                  mutateChild=True,
-                 mappingTypesMutators={},
+                 mappingTypesMutators=None,
                  interval=FuzzingInterval.FULL_INTERVAL,
                  lengthBitSize=None):
 
@@ -176,6 +176,8 @@ class RepeatMutator(DomainMutator):
 
         # Variables from parameters
         self.mutateChild = mutateChild
+        if mappingTypesMutators is None:
+            mappingTypesMutators = {}
         self.mappingTypesMutators = mappingTypesMutators
 
         if self.mode == FuzzingMode.FIXED:
@@ -209,7 +211,7 @@ class RepeatMutator(DomainMutator):
         copy_mappingTypesMutators = {}
         for k, v in self._mappingTypesMutators.items():
             mutator, mutator_default_parameters = v
-            copy_mappingTypesMutators[k] = mutator_default_parameters
+            copy_mappingTypesMutators[k] = dict(mutator_default_parameters)
 
         m = RepeatMutator(self.domain,
                           mode=self.mode,
@@ -294,12 +296,18 @@ class RepeatMutator(DomainMutator):
         mutators.
         """
         from netzob.Model.Vocabulary.Preset import Preset
-        self._mappingTypesMutators = Preset.mappingTypesMutators.copy()
-        for k, v in self._mappingTypesMutators.items():
-            if k in mappingTypesMutators.keys():
-                mutator, mutator_default_parameters = v
+        # Merge onto private copies. The previous shallow .copy() shared the
+        # per-type default-parameter dicts with Preset.mappingTypesMutators,
+        # and .update() mutated that global state in place: one mutator's
+        # configuration leaked into every later Preset/fuzzer instance and
+        # broke reproducible fuzzing.
+        self._mappingTypesMutators = {}
+        for k, v in Preset.mappingTypesMutators.items():
+            mutator, mutator_default_parameters = v
+            if k in mappingTypesMutators:
+                mutator_default_parameters = dict(mutator_default_parameters)
                 mutator_default_parameters.update(mappingTypesMutators[k])
-                self._mappingTypesMutators[k] = mutator, mutator_default_parameters
+            self._mappingTypesMutators[k] = (mutator, mutator_default_parameters)
 
     def generate(self):
         """This is the fuzz generation method of the sequence field.
